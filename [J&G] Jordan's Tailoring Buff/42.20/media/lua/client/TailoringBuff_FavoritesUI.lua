@@ -201,14 +201,13 @@ function TailoringBuff_FavoritesUI.Window:onClose()
 end
 
 function TailoringBuff_FavoritesUI.Window:saveToFile()
-    local writer = getFileWriter(TailoringBuff_Utils.PATH, true, false)
+    local colors = {}
 
     for _, module in ipairs(self.modules) do
-        local c = module.colorData
-        writer:write(string.format("%d,%d,%d\n", c.r, c.g, c.b))
+        table.insert(colors, module.colorData)
     end
 
-    writer:close()
+    TailoringBuff_Utils.saveFavoriteColors(colors)
 end
 
 function TailoringBuff_FavoritesUI.Window:addModule(colorData)
