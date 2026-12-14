@@ -1,15 +1,19 @@
 -- TailoringBuff_Utils
 TailoringBuff_Utils = {}
-TailoringBuff_Utils.FAVORITES_DIR = "TailoringBuff"
+TailoringBuff_Utils.MOD_ID = "JnGJordansTailoringBuff"
 TailoringBuff_Utils.FAVORITES_FILE = "favoritergbs.txt"
-TailoringBuff_Utils.PATH = TailoringBuff_Utils.FAVORITES_DIR .. "/" .. TailoringBuff_Utils.FAVORITES_FILE
+
+function TailoringBuff_Utils.getStorage()
+    return getModStorage(TailoringBuff_Utils.MOD_ID)
+end
 
 function TailoringBuff_Utils.ensureFavoritesFile()
-    if cacheFileExists(TailoringBuff_Utils.PATH) then
+    local storage = TailoringBuff_Utils.getStorage()
+    if storage:exists(TailoringBuff_Utils.FAVORITES_FILE) then
         return
     end
 
-    local writer = getFileWriter(TailoringBuff_Utils.PATH, true, false)
+    local writer = storage:writer(TailoringBuff_Utils.FAVORITES_FILE)
     writer:write("0,0,0\n")
     writer:close()
 end
@@ -18,7 +22,8 @@ function TailoringBuff_Utils.loadFavoriteColors()
     TailoringBuff_Utils.ensureFavoritesFile()
 
     local colors = {}
-    local reader = getFileReader(TailoringBuff_Utils.PATH, true)
+    local storage = TailoringBuff_Utils.getStorage()
+    local reader = storage:reader(TailoringBuff_Utils.FAVORITES_FILE)
 
     local line = reader:readLine()
     while line do
@@ -31,6 +36,17 @@ function TailoringBuff_Utils.loadFavoriteColors()
 
     reader:close()
     return colors
+end
+
+function TailoringBuff_Utils.saveFavoriteColors(colors)
+    local storage = TailoringBuff_Utils.getStorage()
+    local writer = storage:writer(TailoringBuff_Utils.FAVORITES_FILE)
+
+    for _, color in ipairs(colors) do
+        writer:write(string.format("%d,%d,%d\n", color.r, color.g, color.b))
+    end
+
+    writer:close()
 end
 
 function TailoringBuff_Utils.useDrainable(player, itemFullType, usesNeeded)
